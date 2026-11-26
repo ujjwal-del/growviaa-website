@@ -9,3 +9,11 @@ test("the legacy brief route no longer accepts simulated local-only submissions"
   await page.goto("/briefs/new");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("manual enquiry email sending requires administrator access", async ({ request }) => {
+  const response = await request.post("/api/admin/enquiries/missing/send-email", {
+    data: { subject: "Follow-up", message: "Thanks for your enquiry." },
+  });
+
+  expect(response.status()).toBe(403);
+});
