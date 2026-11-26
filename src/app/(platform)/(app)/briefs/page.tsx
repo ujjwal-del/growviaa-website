@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { EnquiryStatusControl } from "@/components/platform/EnquiryStatusControl";
-import { ManualEnquiryEmail } from "@/components/platform/ManualEnquiryEmail";
 import { getCurrentUser } from "@/lib/server/auth";
 import { getDatabase } from "@/lib/server/database";
 
@@ -48,6 +47,9 @@ export default async function EnquiriesPage() {
         <ul className="mt-10 space-y-4">
           {enquiries.map((enquiry) => {
             const services = JSON.parse(enquiry.services_json) as string[];
+            const emailSubject = `BONDTECH follow-up — ${enquiry.reference}`;
+            const emailBody = `Hi ${enquiry.full_name},\n\nThank you for contacting BONDTECH about enquiry ${enquiry.reference}.\n\n`;
+            const emailLink = `mailto:${encodeURIComponent(enquiry.email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
             return (
               <li key={enquiry.id} className="brut-border bg-paper p-5 md:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-5">
@@ -60,8 +62,7 @@ export default async function EnquiriesPage() {
                     <p className="mt-4 max-w-3xl whitespace-pre-wrap font-mono text-xs uppercase leading-relaxed">{enquiry.description}</p>
                     {enquiry.preferred_consultation_at && <p className="mt-3 font-mono text-[10px] font-bold uppercase tracking-wide">Preferred consultation: {enquiry.preferred_consultation_at}</p>}
                     <div className="mt-5 flex flex-wrap gap-2">
-                      <a href={`mailto:${encodeURIComponent(enquiry.email)}?subject=${encodeURIComponent(`BONDTECH enquiry ${enquiry.reference}`)}`} className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-widest hover:bg-flare">Email lead</a>
-                      <ManualEnquiryEmail id={enquiry.id} email={enquiry.email} fullName={enquiry.full_name} reference={enquiry.reference} />
+                      <a href={emailLink} className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-widest hover:bg-flare">Email lead</a>
                       <a href={`https://wa.me/${enquiry.phone.replace(/\D/g, "").replace(/^0/, "91")}?text=${encodeURIComponent(`Hello ${enquiry.full_name}, this is BONDTECH regarding enquiry ${enquiry.reference}.`)}`} target="_blank" rel="noreferrer" className="min-h-10 border-2 border-ink bg-[#25D366] px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-widest text-ink">WhatsApp lead</a>
                     </div>
                   </div>

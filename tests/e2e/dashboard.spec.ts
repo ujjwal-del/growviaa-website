@@ -24,11 +24,12 @@ test.describe("Protected platform access", () => {
     const email = process.env.PLAYWRIGHT_ADMIN_EMAIL;
     const password = process.env.PLAYWRIGHT_ADMIN_PASSWORD;
     test.skip(!email || !password, "Run with a temporary administrator created by scripts/create-admin.mjs.");
+    const leadEmail = `portal-${Date.now()}@example.com`;
 
     const enquiryResponse = await page.request.post("/api/enquiries", {
       data: {
         fullName: "Portal Workflow Test",
-        email: `portal-${Date.now()}@example.com`,
+        email: leadEmail,
         phone: "+1 555 010 0199",
         company: "Workflow Test",
         country: "United States",
@@ -51,6 +52,13 @@ test.describe("Protected platform access", () => {
 
     await page.goto("/briefs");
     const enquiryCard = page.locator("li").filter({ hasText: enquiry.reference });
+    const mailto = await enquiryCard.getByRole("link", { name: "Email lead" }).getAttribute("href");
+    expect(mailto).toMatch(/^mailto:/);
+    const [, query = ""] = mailto!.split("?");
+    const mailParams = new URLSearchParams(query);
+    expect(decodeURIComponent(mailto!.slice("mailto:".length).split("?")[0])).toBe(leadEmail);
+    expect(mailParams.get("subject")).toContain(enquiry.reference);
+    expect(mailParams.get("body")).toContain("Portal Workflow Test");
     await enquiryCard.getByLabel("Enquiry status").selectOption("UNDER_REVIEW");
     await expect(enquiryCard.getByLabel("Enquiry status")).toHaveValue("UNDER_REVIEW");
 
