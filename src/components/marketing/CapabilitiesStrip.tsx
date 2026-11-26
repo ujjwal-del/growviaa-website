@@ -1,10 +1,10 @@
 import { FadeIn } from "@/components/motion/FadeIn";
 
 const STEPS = [
-  { n: "01", label: "Discover", text: "Business, users, constraints and opportunity." },
-  { n: "02", label: "Architect", text: "Product flows, systems and technical foundations." },
-  { n: "03", label: "Engineer", text: "Production-ready web, mobile and backend delivery." },
-  { n: "04", label: "Scale", text: "Launch, measure, improve and extend." },
+  { n: "01", label: "Understand", text: "Clarify the business context, goals and constraints." },
+  { n: "02", label: "Plan", text: "Shape strategy, financial visibility and a practical roadmap." },
+  { n: "03", label: "Engineer", text: "Design, integrate and deliver dependable technology." },
+  { n: "04", label: "Improve", text: "Support adoption, performance and sustainable scale." },
 ];
 
 export function CapabilitiesStrip() {
@@ -12,7 +12,7 @@ export function CapabilitiesStrip() {
     <section className="on-dark bg-ink text-paper">
       <div className="flex items-center justify-between px-4 py-6 md:px-8">
         <p className="font-mono text-xs font-bold uppercase tracking-widest">(05) How we work</p>
-        <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">One partner. End to end.</p>
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">Technology and advisory, working together.</p>
       </div>
       <div className="grid grid-cols-1 border-t-2 border-paper md:grid-cols-4">
         {STEPS.map((step, i) => (

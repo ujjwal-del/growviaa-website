@@ -88,7 +88,7 @@ export function CaseHero({ project, photo }: { project: CaseStudy; photo?: Unspl
           grain
           photo={photo}
           imageSrc={project.heroImage}
-          imageAlt={`${project.client} — Growviaa case study`}
+          imageAlt={`${project.client} — BONDTECH case study`}
           sizes="100vw"
           priority
           attribution={false}

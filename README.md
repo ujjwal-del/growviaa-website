@@ -1,44 +1,70 @@
-# Northlight — Agency Platform
+# BONDTECH — Technology & Business Consulting
 
-An **editorial-brutalist**, WebGL/motion-forward marketing site and client platform for a fictional
-creative agency & production house ("Northlight") — colossal grotesk on a hard grid, one hot flare
-accent, and pervasive-but-cohesive motion. Built as a showcase of high-end design/motion craft on
-top of Next.js. See [PLAN.md](PLAN.md) for the full page map and status.
+BONDTECH is a technology engineering and business consulting firm. Its website presents software
+development, business and financial consulting, digital transformation, product design, and a
+local client/admin platform. The experience uses an editorial-brutalist visual system with
+restrained motion. See [PLAN.md](PLAN.md) for current scope and remaining work.
 
-The marketing site (landing, work grid, case studies) leans on:
+The public site (landing, services, projects, and case studies) uses:
 - A full-viewport **WebGL halftone field** (raw GLSL, R3F) behind the hero — a flowing FBM dot
   field that ripples under the pointer, with a static dot-grid fallback via a capability gate.
-- **GSAP ScrollTrigger** section reveals, two deliberate pinned/scrubbed scroll moments (Selected
-  Work crossfade + case study Approach steps + scrubbed video), and a scroll-progress "story spine".
+- **GSAP ScrollTrigger** section reveals and restrained scroll-linked motion, with reduced-motion
+  support throughout.
 - **RGB-shift glitch** image reveals (SVG channel filters), infinite CSS **marquees**, a
   blend-difference **custom cursor**, **magnetic** buttons, and a brutalist **route-wipe** transition.
-- Momentum **drag carousels** (GSAP Draggable + InertiaPlugin) for the client logo row and gallery.
+- Momentum **drag carousels** (GSAP Draggable + InertiaPlugin) for the practice strip.
 
-All motion respects `prefers-reduced-motion` and gates WebGL off on touch / no-WebGL devices. The
-client platform area (`/login`, `/dashboard`, `/projects`, `/briefs`) shares the brutalist system in
-an app-like layout, running on mock, in-memory data — no backend.
+All motion respects `prefers-reduced-motion` and gates WebGL off on touch / no-WebGL devices.
+Enquiries and platform records use a local SQLite database. The portal uses password-hashed
+accounts, HTTP-only sessions, and role-based access. The project archive contains eight restored
+portfolio entries, responsive category filters, project detail pages, and the available live links.
+Project artwork is clearly used as illustration; unverified outcome metrics are not displayed.
 
 ## Getting started
 
-Install dependencies:
+Use Node.js 22.13 or newer. Install dependencies:
 
 ```bash
 npm install
 ```
 
-Run the dev server:
+Run the dev server locally on port 3001:
 
 ```bash
-npm run dev
+npm run dev -- --port=3001
 ```
 
-Then open [http://localhost:3000](http://localhost:3000) (or whatever port is printed — the dev
-server auto-picks a free one if 3000 is busy).
+Then open [http://localhost:3001](http://localhost:3001). The SQLite database is created at
+`.data/bontech.sqlite` and is excluded from version control.
+
+### Create the first administrator
+
+Set credentials in the current shell, then create the local super-administrator:
+
+```powershell
+$env:BONDTECH_ADMIN_EMAIL = "admin@example.com"
+$env:BONDTECH_ADMIN_PASSWORD = Read-Host "Choose a password (12+ characters)"
+npm run admin:create
+Remove-Item Env:BONDTECH_ADMIN_EMAIL, Env:BONDTECH_ADMIN_PASSWORD
+```
+
+The script stores a scrypt password hash, not the password. Do not commit credentials or the local
+database. Administrators can create 72-hour, single-use client invitations from `/clients`; when
+email delivery is configured, invitations are sent automatically. Otherwise, share the link securely.
+Clients set their own password. Password reset is not implemented yet.
+
+### Email delivery
+
+Set email credentials in the ignored `.env.local` file for local development, or in your hosting
+provider's environment settings for deployment. Generic SMTP uses `SMTP_HOST`, `SMTP_PORT`,
+`SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASSWORD`; Gmail App Password and Resend configurations are
+also supported. Set `BONDTECH_FROM_EMAIL` and, for enquiry notifications, `BONDTECH_ADMIN_EMAIL`.
+Restart the server after changing environment variables. Never commit real credentials.
 
 ## Testing
 
-Run the Playwright end-to-end suite (covers the landing hero, case study navigation, scroll/hover
-behavior, the dashboard project list, and the brief-creation flow):
+Run the Playwright end-to-end suite (covers public services/contact, protected platform access,
+enquiry review, and visual interactions):
 
 ```bash
 npm run test:e2e
@@ -50,32 +76,9 @@ Or with the interactive UI runner:
 npm run test:e2e:ui
 ```
 
-The suite boots its own dev server on port 3100 (see `playwright.config.ts`) so it doesn't collide
-with a `next dev` instance you may already have running on 3000.
-
-## Deploying to Vercel
-
-The whole site is statically generated (no backend), so it deploys to Vercel with zero config.
-
-**Set these environment variables in the Vercel project** (Project → Settings → Environment
-Variables), for the Production (and Preview) environments — they are NOT committed:
-
-| Variable | Value |
-| --- | --- |
-| `UNSPLASH_ACCESS_KEY` | your Unsplash access key (see your local `.env.local`) |
-| `NEXT_PUBLIC_SPLINE_SCENE` | your Spline scene URL (see your local `.env.local`) |
-
-Then either:
-
-- **GitHub → Vercel (recommended):** push this repo to GitHub, then "Add New Project" on
-  [vercel.com/new](https://vercel.com/new), import it, add the env vars above, and Deploy.
-- **Vercel CLI:** `npm i -g vercel`, then `vercel` (follow the login prompt) and `vercel --prod`.
-  Add the env vars with `vercel env add UNSPLASH_ACCESS_KEY` / `vercel env add NEXT_PUBLIC_SPLINE_SCENE`.
-
-Vercel auto-detects Next.js; the build command is `next build` and the output is handled for you.
-Images come from Unsplash at build time — on the free demo key (50 req/hr) a very rapid series of
-redeploys could briefly rate-limit a few images into their gradient fallback; they refresh on the
-next build.
+Use the local runtime only for now. Production deployment, a managed database, transactional email,
+file storage, payments, quotations, and invoices still need to be configured and implemented; the
+current SQLite database is not a production multi-instance store.
 
 ## Other scripts
 
@@ -83,11 +86,12 @@ next build.
 npm run build   # production build
 npm run start   # run the production build
 npm run lint    # eslint
+npm run admin:create # create the first local administrator from environment variables
 ```
 
 ## Project structure
 
-- `src/app/(marketing)/` — landing, `/work`, `/work/[slug]` case studies. Shares `SiteHeader` /
+- `src/app/(marketing)/` — landing, `/work`, and `/work/[slug]` project pages. Shares `SiteHeader` /
   `SiteFooter`, Lenis smooth scroll, and the custom cursor.
 - `src/app/(platform)/` — `/login` (standalone) and, under the nested `(app)` group,
   `/dashboard`, `/projects`, `/projects/[id]`, `/briefs`, `/briefs/new` — wrapped in `AppShell`.
@@ -100,18 +104,19 @@ npm run lint    # eslint
 - `src/components/marketing/`, `src/components/case-study/`, `src/components/platform/` —
   section-level components for each area.
 - `src/lib/motion.ts` — centralized easing/duration tokens used by every GSAP timeline.
-- `src/lib/case-studies.ts`, `src/data/projects.ts`, `src/data/briefs.ts` — mock content/data.
+- `src/lib/case-studies.ts` — the eight-entry project archive, categories, artwork, technology labels,
+  and project links.
+- `src/lib/server/` — SQLite database, password authentication, sessions, and project queries.
+- `/clients` — admin client invitations and account list.
+- `/projects` — admin project creation; project detail includes milestone creation.
+- `scripts/create-admin.mjs` — local first-administrator bootstrap.
 - `tests/e2e/` — Playwright specs.
 
-## A note on imagery
+## Project artwork
 
-There's no real photography or video, so imagery is sourced live from the Unsplash API
-(`src/lib/unsplash.ts`), keyed by a search query per project/gallery slot in
-`src/lib/case-studies.ts`. Copy `.env.local.example` to `.env.local` and set
-`UNSPLASH_ACCESS_KEY` (free key at [unsplash.com/developers](https://unsplash.com/developers)) to
-enable it. Images come from Unsplash's **search** endpoint ordered by relevance (top hit), served
-at ~1680px via imgix params. Without a key — or if a fetch fails — `MediaFrame` falls back
-automatically to a generative gradient + grain placeholder, so the site always renders either way.
+The portfolio uses bundled SVG artwork from `public/projects/`, so the project grid works offline
+and does not depend on third-party image APIs. These are portfolio illustrations, not captured
+product screenshots. The case-study pages avoid unsupported outcome metrics.
 
 ## Adding a Spline 3D scene
 

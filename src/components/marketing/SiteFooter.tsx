@@ -2,26 +2,27 @@ import Link from "next/link";
 import { Marquee } from "@/components/motion/Marquee";
 
 const NAV = [
-  { href: "/work", label: "Work" },
-  { href: "#capabilities", label: "Capabilities" },
-  { href: "#founder", label: "Founder" },
-  { href: "mailto:ujjwalraghuvanshi22@gmail.com", label: "ujjwalraghuvanshi22@gmail.com" },
-  { href: "https://wa.me/917307809132", label: "WhatsApp +91 7307809132" },
-  { href: "https://instagram.com/growviaaofficail", label: "Instagram @growviaaofficail" },
+  { href: "/", label: "Home" },
+  { href: "/#about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/work", label: "Projects" },
+  { href: "/#industries", label: "Industries" },
+  { href: "/#insights", label: "Insights" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteFooter() {
   return (
     <footer className="on-dark bg-ink text-paper">
       <div className="overflow-hidden border-b-2 border-paper py-6">
-        <Marquee durationSeconds={24}><span className="mx-8 display text-[clamp(2.5rem,7vw,6rem)] leading-none">Growviaa</span><span className="mx-8 display text-[clamp(2.5rem,7vw,6rem)] leading-none text-flare">✳</span></Marquee>
+        <Marquee durationSeconds={24}><span className="mx-8 display text-[clamp(2.5rem,7vw,6rem)] leading-none">BONDTECH</span><span className="mx-8 display text-[clamp(2.5rem,7vw,6rem)] leading-none text-flare">✳</span></Marquee>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3">
         <div className="border-b-2 border-paper p-6 md:border-b-0 md:border-r-2 md:p-8"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">(Index)</p><nav className="mt-4 flex flex-col gap-2">{NAV.map((n) => <Link key={n.label} href={n.href} className="w-fit font-mono text-sm font-bold uppercase tracking-widest transition-colors hover:text-flare">{n.label}</Link>)}</nav></div>
-        <div className="border-b-2 border-paper p-6 md:border-b-0 md:border-r-2 md:p-8"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">(Stack)</p><p className="mt-4 font-mono text-sm uppercase leading-relaxed tracking-wide">Flutter / React / React Native / Node.js / MongoDB / Java / Kotlin / Cloud</p></div>
-        <div className="p-6 md:p-8"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">(Studio)</p><p className="mt-4 font-mono text-sm uppercase leading-relaxed tracking-wide">Technology partner for startups and scaling businesses. India + worldwide.</p></div>
+        <div className="border-b-2 border-paper p-6 md:border-b-0 md:border-r-2 md:p-8"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">(Services)</p><p className="mt-4 font-mono text-sm uppercase leading-relaxed tracking-wide">Software engineering / Business advisory / Financial consulting / Digital transformation / Product design</p></div>
+        <div className="p-6 md:p-8"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">(BONDTECH)</p><p className="mt-4 font-mono text-sm uppercase leading-relaxed tracking-wide">Technology. Intelligence. Business Growth. Helping organizations build products, modernize operations and scale with clarity.</p></div>
       </div>
-      <div className="flex items-center justify-between border-t-2 border-paper px-6 py-4 md:px-8"><p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">© {new Date().getFullYear()} Growviaa</p><p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">EN ROUTE TO SUCCESS. • Technology partner • Development teams</p></div>
+      <div className="flex flex-col gap-3 border-t-2 border-paper px-6 py-4 md:flex-row md:items-center md:justify-between md:px-8"><p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">© {new Date().getFullYear()} BONDTECH</p><a href="https://wa.me/917307809132" target="_blank" rel="noreferrer" className="font-mono text-[10px] font-bold uppercase tracking-wide text-flare hover:text-paper">WhatsApp / +91 73078 09132</a><p className="font-mono text-[10px] uppercase leading-relaxed tracking-wide text-muted-foreground">Financial consulting is provided within applicable professional and regulatory boundaries.</p></div>
     </footer>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { MediaFrame } from "@/components/MediaFrame";
 import { FadeIn } from "@/components/motion/FadeIn";
@@ -9,40 +9,192 @@ import { cn } from "@/lib/utils";
 import { caseStudies, type ProjectCategory } from "@/lib/case-studies";
 
 const ALL = "All";
-const CATEGORIES: (typeof ALL | ProjectCategory)[] = [ALL, "Mobile", "Web", "SaaS", "E-Commerce", "Utilities", "Fintech"];
+const CATEGORIES: (typeof ALL | ProjectCategory)[] = [
+  ALL,
+  "Mobile",
+  "Web",
+  "SaaS",
+  "E-Commerce",
+  "Utilities",
+  "Fintech",
+  "Finance",
+];
 
 export function WorkGrid() {
   const [active, setActive] = useState<string>(ALL);
+  const [projects, setProjects] = useState(caseStudies);
   const { setLabel } = useCursor();
-  const visible = useMemo(() => caseStudies.filter((c) => active === ALL || c.categories.includes(active as ProjectCategory)), [active]);
+  useEffect(() => {
+    fetch("/api/public/portfolio")
+      .then((response) => response.ok ? response.json() : null)
+      .then((data: { projects?: typeof caseStudies; hiddenSlugs?: string[] } | null) => {
+        if (data?.projects) {
+          const hiddenSlugs = new Set(data.hiddenSlugs ?? []);
+          const projectsBySlug = new Map(
+            data.projects.map((project) => [project.slug, project] as const),
+          );
+          const builtInProjects = caseStudies.flatMap((project) => {
+            if (hiddenSlugs.has(project.slug)) return [];
+            const publishedProject = projectsBySlug.get(project.slug);
+            return [{ ...publishedProject, ...project }];
+          });
+          const additionalProjects = data.projects.filter(
+            (project) => !caseStudies.some((builtIn) => builtIn.slug === project.slug),
+          );
+          setProjects([...builtInProjects, ...additionalProjects]);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+  const visible = useMemo(
+    () => projects.filter((project) => active === ALL || project.categories.includes(active as ProjectCategory)),
+    [active, projects],
+  );
 
   return (
-    <div>
-      <div className="flex flex-wrap brut-border-t brut-border-b">
-        {CATEGORIES.map((tag) => (
-          <button key={tag} type="button" onClick={() => setActive(tag)} className={cn("border-r-2 border-ink px-4 py-3 font-mono text-xs font-bold uppercase tracking-widest transition-colors md:px-5", active === tag ? "bg-flare text-flare-foreground" : "bg-paper hover:bg-ink hover:text-paper")}>{tag}</button>
+    <div className="mx-auto w-full max-w-[1600px] px-4 pb-14 sm:px-6 md:pb-20 lg:px-8">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          Filter projects
+        </p>
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          {String(visible.length).padStart(2, "0")} / {String(projects.length).padStart(2, "0")} projects
+        </p>
+      </div>
+      <div aria-label="Filter projects by type" className="mb-8 flex flex-wrap gap-2">
+        {CATEGORIES.map((category) => (
+          <button
+            key={category}
+            type="button"
+            aria-pressed={active === category}
+            onClick={() => setActive(category)}
+            className={cn(
+              "min-h-11 border-2 border-ink px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors sm:px-4",
+              active === category
+                ? "bg-flare text-flare-foreground"
+                : "bg-paper hover:bg-ink hover:text-paper",
+            )}
+          >
+            {category}
+          </button>
         ))}
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2">
-        {visible.map((project, i) => (
-          <FadeIn key={project.slug} delay={(i % 4) * 0.05} className={cn("brut-border-b", project.featured ? "md:col-span-2" : "md:col-span-1", !project.featured && i % 2 === 0 && "md:border-r-2 md:border-ink")}>
-            <article className="group/card">
-              <Link href={`/work/${project.slug}`} onMouseEnter={() => setLabel("Case study")} onMouseLeave={() => setLabel(null)} className="block">
-                <MediaFrame tone={project.heroTone} imageSrc={project.heroImage} imageAlt={`${project.client} — Growviaa case study`} aspect="aspect-[16/9]" className="w-full bg-ink" fit="contain" label={project.client} attribution={false} reveal />
-                <div className="min-w-0 border-t-2 border-ink p-4 md:p-6">
-                  <div className="flex min-w-0 items-start justify-between gap-4">
-                    <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{project.client} / {project.year}</p>{project.status === "Ongoing" && <span className="brut-border bg-flare px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-widest text-flare-foreground">Ongoing</span>}</div><h3 className="mt-2 max-w-full break-words display text-[clamp(1.7rem,3vw,3.3rem)] leading-[.9] [overflow-wrap:anywhere]">{project.title}</h3></div>
-                    <span className="font-mono text-sm font-bold text-flare">{String(i + 1).padStart(2, "0")}</span>
-                  </div>
-                  <p className="mt-4 max-w-3xl font-mono text-xs uppercase leading-relaxed tracking-wide text-muted-foreground">{project.oneLiner}</p>
-                </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6">
+        {visible.map((project, index) => (
+          <FadeIn key={project.slug} delay={(index % 4) * 0.05} className="min-w-0">
+            <article
+              data-project-card
+              className="flex h-full min-w-0 flex-col overflow-hidden border-2 border-ink bg-paper"
+            >
+              <Link
+                href={`/work/${project.slug}`}
+                onMouseEnter={() => setLabel("View project")}
+                onMouseLeave={() => setLabel(null)}
+                aria-label={`View ${project.client} project`}
+                className="group/image block overflow-hidden border-b-2 border-ink"
+              >
+                <MediaFrame
+                  tone={project.heroTone}
+                  imageSrc={project.heroImage}
+                  imageAlt={`${project.client} project artwork`}
+                  aspect="aspect-[16/9]"
+                  className="w-full bg-ink transition-transform duration-500 group-hover/image:scale-[1.015]"
+                  fit="cover"
+                  label={project.client}
+                  attribution={false}
+                  reveal
+                />
               </Link>
-              <div className="flex min-w-0 flex-wrap items-center gap-2 border-t-2 border-ink p-4 md:px-6">
-                {project.stack.map((tech) => <span key={tech} className="brut-border bg-paper px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest">{tech}</span>)}
-                <Link href={`/work/${project.slug}`} className="brut-border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-ink hover:text-paper">Details ↗</Link><span className="hidden sm:block sm:flex-1" />
-                {project.links.live && <a href={project.links.live} target="_blank" rel="noreferrer" className="brut-border bg-ink px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-paper transition-colors hover:bg-flare hover:text-flare-foreground">Live ↗</a>}
-                {project.links.appStore && <a href={project.links.appStore} target="_blank" rel="noreferrer" className="brut-border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-ink hover:text-paper">App Store ↗</a>}
-                {project.links.playStore && <a href={project.links.playStore} target="_blank" rel="noreferrer" className="brut-border px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-ink hover:text-paper">Play ↗</a>}
+
+              <div className="flex flex-1 flex-col p-4 sm:p-5 md:p-6">
+                <div className="flex min-w-0 items-start justify-between gap-4">
+                  <p className="min-w-0 font-mono text-[10px] font-bold uppercase tracking-[0.13em] text-muted-foreground sm:text-[11px]">
+                    {String(index + 1).padStart(2, "0")} / {project.projectType}
+                  </p>
+                  {project.status && (
+                    <span className="shrink-0 border border-ink px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider">
+                      {project.status}
+                    </span>
+                  )}
+                </div>
+                <h2 className="mt-4 display break-words text-[clamp(1.7rem,3vw,3rem)] leading-[0.94] [overflow-wrap:anywhere]">
+                  {project.title}
+                </h2>
+                <p className="mt-4 max-w-[58ch] flex-1 font-mono text-xs uppercase leading-relaxed tracking-wide text-muted-foreground">
+                  {project.oneLiner}
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2" aria-label="Project technologies">
+                  {project.stack.slice(0, 3).map((technology) => (
+                    <span
+                      key={technology}
+                      className="border border-ink/60 px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider"
+                    >
+                      {technology}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink p-4 sm:px-5">
+                <div className="flex flex-wrap gap-2">
+                  {project.categories.map((category) => (
+                    <span
+                      key={category}
+                      className="bg-secondary px-2 py-1 font-mono text-[9px] font-bold uppercase tracking-wider"
+                    >
+                      {category}
+                    </span>
+                  ))}
+                </div>
+                <div className="ml-auto flex flex-wrap items-center gap-2">
+                  {project.links.live && (
+                    <a
+                      href={project.links.live}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-h-10 border-2 border-ink bg-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider text-paper transition-colors hover:bg-flare hover:text-flare-foreground"
+                    >
+                      Live ↗
+                    </a>
+                  )}
+                  {project.links.preview && (
+                    <a
+                      href={project.links.preview}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors hover:bg-ink hover:text-paper"
+                    >
+                      Preview ↗
+                    </a>
+                  )}
+                  {project.links.admin && (
+                    <a
+                      href={project.links.admin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors hover:bg-ink hover:text-paper"
+                    >
+                      Admin panel ↗
+                    </a>
+                  )}
+                  {project.links.customerBot && (
+                    <a
+                      href={project.links.customerBot}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors hover:bg-ink hover:text-paper"
+                    >
+                      Customer bot ↗
+                    </a>
+                  )}
+                  <Link
+                    href={`/work/${project.slug}`}
+                    className="min-h-10 border-2 border-ink px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider transition-colors hover:bg-ink hover:text-paper"
+                  >
+                    Project ↗
+                  </Link>
+                </div>
               </div>
             </article>
           </FadeIn>

@@ -6,8 +6,9 @@ import { ClientProof } from "@/components/marketing/ClientProof";
 import { FounderSection } from "@/components/marketing/FounderSection";
 import { CTASection } from "@/components/marketing/CTASection";
 import { TeamOnDemand } from "@/components/marketing/TeamOnDemand";
-import { PartnersSection } from "@/components/marketing/PartnersSection";
+import { PracticeConnections } from "@/components/marketing/PracticeConnections";
+import { InsightsSection } from "@/components/marketing/InsightsSection";
 
 export default function LandingPage() {
-  return <><Hero /><PillarsSection /><SelectedWork /><CapabilitiesStrip /><ClientProof /><TeamOnDemand /><PartnersSection /><FounderSection /><CTASection /></>;
+  return <><Hero /><PillarsSection /><SelectedWork /><CapabilitiesStrip /><ClientProof /><TeamOnDemand /><PracticeConnections /><FounderSection /><InsightsSection /><CTASection /></>;
 }

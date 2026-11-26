@@ -10,22 +10,40 @@ test.describe("Landing page", () => {
 
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("remembering");
-    await expect(page.getByRole("link", { name: "Northlight" }).first()).toBeVisible();
-    await expect(page.getByRole("link", { name: "Work" }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("TECHNOLOGY");
+    await expect(page.getByRole("link", { name: "BONDTECH" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Projects" }).first()).toBeVisible();
 
     expect(errors).toEqual([]);
   });
 
-  test("selected work section links through to a case study", async ({ page }) => {
-    // Use a mobile viewport: the Selected Work section renders a plain stacked
-    // list there (the desktop variant is a pinned scrub-crossfade whose entries
-    // fade/disable as you scroll, which makes clicking a specific one racy).
+  test("project section displays the restored portfolio", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    const link = page.getByRole("link", { name: "View case study" }).first();
-    await link.scrollIntoViewIfNeeded();
-    await link.click();
-    await expect(page).toHaveURL(/\/work\/.+/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /Selected projects/ })).toBeVisible();
+    await expect(page.locator("[data-project-card]")).toHaveCount(15);
+    await expect(page.locator("[data-project-card]").first()).toContainText("Hello Captain");
+  });
+
+  test("desktop navigation stays inside the header across common widths", async ({ page }) => {
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      const aligned = await page.evaluate(() => {
+        const nav = document.querySelector<HTMLElement>('header nav[aria-label="Main navigation"]');
+        const header = document.querySelector<HTMLElement>("header");
+        if (!nav || !header) return false;
+        const viewportWidth = document.documentElement.clientWidth;
+        const navItems = Array.from(nav.children);
+        return (
+          nav.scrollWidth <= nav.clientWidth + 2 &&
+          navItems.every((item) => {
+            const rect = item.getBoundingClientRect();
+            return rect.left >= 0 && rect.right <= viewportWidth && rect.right <= header.getBoundingClientRect().right;
+          })
+        );
+      });
+      expect(aligned, `header navigation should fit at ${width}px`).toBe(true);
+    }
   });
 });

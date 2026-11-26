@@ -4,10 +4,10 @@
  <pattern id="p" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#fff" opacity=".12"/></pattern>
 </defs>
 <rect width="1600" height="900" fill="url(#g)"/><rect width="1600" height="900" fill="url(#p)"/>
-<text x="70" y="90" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" letter-spacing="5">GROWVIAA / CASE STUDY</text>
+<text x="70" y="90" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" letter-spacing="5">BONDTECH / CASE STUDY</text>
 <text x="70" y="220" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-size="76" font-weight="900">KLMT MEDIA</text>
 <text x="74" y="270" fill="#f08b45" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" letter-spacing="3">PRODUCT</text>
-<text x="74" y="330" fill="#d8d8d8" font-family="Arial,Helvetica,sans-serif" font-size="20">React • Vite</text>
+<text x="74" y="330" fill="#d8d8d8" font-family="Arial,Helvetica,sans-serif" font-size="20">React  /  Vite</text>
 <rect x="920" y="150" width="460" height="610" rx="42" fill="#0d0d0d" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
 <rect x="955" y="205" width="390" height="510" rx="20" fill="#202020" stroke="#f08b45" stroke-width="5"/>
 <rect x="990" y="250" width="320" height="90" rx="12" fill="#f08b45" opacity=".9"/>
@@ -17,6 +17,6 @@
 <rect x="990" y="585" width="250" height="24" rx="12" fill="#fff" opacity=".12"/>
 <text x="1010" y="305" fill="#fff" font-family="Arial" font-size="24" font-weight="700">PRODUCT / DIGITAL MEDIA</text>
 <circle cx="1270" cy="640" r="28" fill="#f08b45"/>
-<text x="74" y="760" fill="#fff" font-family="Arial" font-size="18" letter-spacing="2">EN ROUTE TO SUCCESS.</text>
-<text x="70" y="830" fill="#aaa" font-family="Arial" font-size="16">Technology partner • Product engineering • Digital systems</text>
+<text x="74" y="760" fill="#fff" font-family="Arial" font-size="18" letter-spacing="2">TECHNOLOGY. INTELLIGENCE. BUSINESS GROWTH.</text>
+<text x="70" y="830" fill="#aaa" font-family="Arial" font-size="16">Technology partner  /  Product engineering  /  Digital systems</text>
 </svg>

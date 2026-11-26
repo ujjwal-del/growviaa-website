@@ -11,7 +11,7 @@ export default defineConfig({
   retries: 2,
   reporter: [["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:3100",
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3100",
     trace: "on-first-retry",
   },
   projects: [
@@ -20,10 +20,12 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"] },
     },
   ],
-  webServer: {
-    command: "npm run dev -- --port 3100",
-    url: "http://localhost:3100",
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+  webServer: process.env.PLAYWRIGHT_BASE_URL
+    ? undefined
+    : {
+        command: "npm run dev -- --port 3100",
+        url: "http://localhost:3100",
+        reuseExistingServer: !process.env.CI,
+        timeout: 120_000,
+      },
 });

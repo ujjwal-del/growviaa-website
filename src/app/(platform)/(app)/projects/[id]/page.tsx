@@ -1,95 +1,60 @@
-import { notFound } from "next/navigation";
-import { getProject, projects } from "@/data/projects";
-import { StatusBadge } from "@/components/platform/StatusBadge";
-import { MediaFrame } from "@/components/MediaFrame";
-
-export function generateStaticParams() {
-  return projects.map((p) => ({ id: p.id }));
-}
+import { notFound, redirect } from "next/navigation";
+import { getCurrentUser } from "@/lib/server/auth";
+import { getVisibleProject } from "@/lib/server/project-data";
+import { AddMilestoneForm } from "@/components/platform/AddMilestoneForm";
+import Link from "next/link";
 
 type ProjectDetailPageProps = {
   params: Promise<{ id: string }>;
 };
 
 export default async function ProjectDetailPage({ params }: ProjectDetailPageProps) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
   const { id } = await params;
-  const project = getProject(id);
+  const project = getVisibleProject(user, id);
   if (!project) notFound();
 
   return (
     <div>
+      <Link href="/projects" className="font-mono text-[10px] font-bold uppercase tracking-widest underline decoration-flare underline-offset-4">← All projects</Link>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-            {project.client}
-          </p>
+          <p className="mt-6 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{project.reference}</p>
           <h1 className="mt-2 display text-[clamp(2.25rem,5vw,3.75rem)] leading-none">
             {project.name}
           </h1>
         </div>
-        <StatusBadge status={project.status} />
+        <span className="border-2 border-ink bg-flare px-3 py-2 font-mono text-[10px] font-bold uppercase tracking-widest">{project.status} / {project.completion_percent}%</span>
       </div>
-      <p className="mt-4 max-w-2xl font-mono text-xs uppercase leading-relaxed tracking-wide text-muted-foreground">
-        {project.summary}
-      </p>
+      <p className="mt-4 max-w-2xl font-mono text-xs uppercase leading-relaxed tracking-wide text-muted-foreground">{project.service_category}</p>
 
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
+      <div className="mt-10 grid grid-cols-1 gap-8">
         <div>
           <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-widest">
             → Milestones
           </h2>
-          <ul className="brut-border bg-paper">
+          {project.milestones.length ? <ul className="brut-border bg-paper">
             {project.milestones.map((m, i) => (
               <li
-                key={m.label}
+                key={m.id}
                 className={`flex items-center justify-between gap-4 p-4 ${
                   i < project.milestones.length - 1 ? "border-b-2 border-ink" : ""
                 }`}
               >
                 <span className="flex items-center gap-3 font-mono text-sm uppercase tracking-wide">
                   <span
-                    className={`h-3 w-3 ${m.done ? "bg-flare" : "border-2 border-ink bg-paper"}`}
+                    className={`h-3 w-3 ${m.status === "COMPLETED" ? "bg-flare" : "border-2 border-ink bg-paper"}`}
                     aria-hidden
                   />
-                  <span className={m.done ? "text-ink" : "text-muted-foreground"}>{m.label}</span>
+                  <span className={m.status === "COMPLETED" ? "text-ink" : "text-muted-foreground"}>{m.title}</span>
                 </span>
-                <span className="font-mono text-xs font-bold text-muted-foreground">{m.date}</span>
+                <span className="font-mono text-xs font-bold text-muted-foreground">{m.due_date ?? "Date not set"}</span>
               </li>
             ))}
-          </ul>
-
-          <h2 className="mb-4 mt-12 font-mono text-xs font-bold uppercase tracking-widest">
-            → WIP frame
-          </h2>
-          <div className="group/card brut-border">
-            <MediaFrame tone="mono" aspect="aspect-video" label={`${project.name} — latest cut`} reveal />
-          </div>
+          </ul> : <p className="brut-border bg-paper p-5 font-mono text-xs uppercase tracking-wide text-muted-foreground">No milestones have been added to this project.</p>}
+          {user.role !== "CLIENT" && <AddMilestoneForm projectId={project.id} />}
         </div>
-
-        <aside className="flex flex-col gap-8">
-          <div>
-            <h2 className="mb-4 font-mono text-xs font-bold uppercase tracking-widest">
-              → Deliverables
-            </h2>
-            <ul className="flex flex-col gap-2">
-              {project.deliverables.map((d) => (
-                <li key={d} className="brut-border bg-paper px-4 py-3 font-mono text-xs uppercase tracking-wide">
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="brut-border bg-paper p-5">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              Main contact
-            </p>
-            <p className="mt-2 font-mono text-sm uppercase tracking-wide">{project.mainContact}</p>
-            <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
-              Deadline
-            </p>
-            <p className="mt-2 font-mono text-sm uppercase tracking-wide">{project.deadline}</p>
-          </div>
-        </aside>
       </div>
     </div>
   );

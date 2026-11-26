@@ -22,7 +22,7 @@ export function ProjectDetailContent({ project }: { project: CaseStudy }) {
         <div className="grid grid-cols-1 border-t-2 border-paper md:grid-cols-3">
           <div className="border-b-2 border-paper p-5 md:border-b-0 md:border-r-2 md:p-8">
             <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(02) Scope</p>
-            <p className="mt-6 display text-4xl leading-none">What Growviaa delivered.</p>
+            <p className="mt-6 display text-4xl leading-none">What BONDTECH delivered.</p>
           </div>
           <div className="border-b-2 border-paper p-5 md:border-b-0 md:border-r-2 md:p-8">
             <ul className="space-y-4">{project.services.map((item) => <li key={item} className="flex gap-3 font-mono text-xs font-bold uppercase tracking-widest"><span className="text-flare">✳</span>{item}</li>)}</ul>
@@ -74,10 +74,10 @@ export function ProjectDetailContent({ project }: { project: CaseStudy }) {
         <div className="border-t-2 border-ink px-5 py-12 md:px-8 md:py-20">
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-muted-foreground">(04) Need something similar?</p>
           <h2 className="mt-5 max-w-5xl display text-[clamp(3rem,8vw,8rem)] leading-[.84]">Want us as<br/><span className="text-flare">your tech partner?</span></h2>
-          <p className="mt-8 max-w-2xl font-mono text-sm uppercase leading-relaxed tracking-wide text-muted-foreground">From product development to dedicated engineering teams, Growviaa can design, build and scale your next digital system.</p>
+          <p className="mt-8 max-w-2xl font-mono text-sm uppercase leading-relaxed tracking-wide text-muted-foreground">BONDTECH connects software development, business insight and technology advisory to help organizations build and improve their digital systems.</p>
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href="https://wa.me/917307809132?text=Hi%20Growviaa%2C%20I%27d%20like%20to%20discuss%20a%20development%20project." target="_blank" rel="noreferrer" className="brut-border bg-flare px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-flare-foreground hover:-translate-y-1 transition-transform">WhatsApp Growviaa ↗</a>
-            <a href="mailto:ujjwalraghuvanshi22@gmail.com" className="brut-border bg-ink px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-paper hover:bg-flare hover:text-flare-foreground">Email Ujjwal ↗</a>
+            <a href="/briefs/new" className="brut-border bg-flare px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-flare-foreground hover:-translate-y-1 transition-transform">Start a brief ↗</a>
+            <a href="/consultation" className="brut-border bg-ink px-6 py-4 font-mono text-xs font-bold uppercase tracking-widest text-paper hover:bg-flare hover:text-flare-foreground">Request a consultation ↗</a>
           </div>
         </div>
       </section>

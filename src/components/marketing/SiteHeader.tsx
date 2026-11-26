@@ -1,55 +1,117 @@
 "use client";
 
 import Link from "next/link";
-import { Magnetic } from "@/components/motion/Magnetic";
 import { Logo } from "@/components/Logo";
 
 const NAV_LINKS = [
-  { href: "/work", label: "Work", index: "01" },
-  { href: "/#capabilities", label: "Capabilities", index: "02" },
-  { href: "/#founder", label: "Founder", index: "03" },
-  { href: "/#contact", label: "Contact", index: "04" },
+  { href: "/", label: "Home" },
+  { href: "/#about", label: "About" },
+  { href: "/work", label: "Projects" },
+  { href: "/tools", label: "Tools" },
+  { href: "/#industries", label: "Industries" },
+  { href: "/#insights", label: "Insights" },
+  { href: "/contact", label: "Contact" },
 ];
 
-const whatsapp = "https://wa.me/917307809132?text=Hi%20Growviaa%2C%20I%27d%20like%20to%20discuss%20a%20project.";
+const SERVICE_LINKS = [
+  ["Software Development", "software-saas-development"],
+  ["Mobile App Development", "mobile-application-development"],
+  ["Web Development", "website-web-development"],
+  ["AI & Automation", "ai-automation"],
+  ["Business Consulting", "business-consulting"],
+  ["Financial Consulting", "financial-consulting"],
+  ["Digital Transformation", "digital-transformation"],
+];
+
+const DESKTOP_LINK_CLASS =
+  "flex h-full shrink-0 items-center whitespace-nowrap border-l border-ink/25 px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.09em] transition-colors hover:bg-flare hover:text-flare-foreground xl:px-3 xl:text-[10px]";
 
 export function SiteHeader() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b-2 border-ink bg-paper/95 backdrop-blur-sm">
-      {/* Desktop */}
-      <div className="hidden h-14 items-stretch md:flex">
-        <Logo className="border-r-2 border-ink px-4 lg:px-6" />
-        <div className="hidden items-center border-l-2 border-ink px-5 font-mono text-[10px] uppercase tracking-widest text-muted-foreground lg:flex">
-          [ Tech Partner — Worldwide ]
-        </div>
-        <nav className="ml-auto flex min-w-0 items-stretch overflow-x-auto">
-          {NAV_LINKS.map((link) => (
-            <Magnetic key={link.href} strength={0.3} className="flex shrink-0">
-              <Link href={link.href} className="group flex items-center gap-2 border-l-2 border-ink px-4 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-flare hover:text-flare-foreground lg:px-5 lg:text-[11px]">
-                <span className="text-muted-foreground group-hover:text-flare-foreground">{link.index}</span>
-                {link.label}
-              </Link>
-            </Magnetic>
+      <div className="hidden h-14 min-w-0 items-stretch lg:flex">
+        <Logo className="shrink-0 border-r-2 border-ink px-4 xl:px-5" />
+        <nav
+          aria-label="Main navigation"
+          className="ml-auto flex min-w-0 items-stretch"
+        >
+          {NAV_LINKS.slice(0, 2).map((link) => (
+            <Link key={link.href} href={link.href} className={DESKTOP_LINK_CLASS}>
+              {link.label}
+            </Link>
           ))}
-        </nav>
-        <a href="https://instagram.com/growviaaofficail" target="_blank" rel="noreferrer" aria-label="Growviaa Instagram" className="flex shrink-0 items-center border-l-2 border-ink px-3 font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-ink hover:text-paper">Instagram ↗</a>
-        <a href={whatsapp} target="_blank" rel="noreferrer" className="flex shrink-0 items-center bg-flare px-4 font-mono text-[10px] font-bold uppercase tracking-widest text-flare-foreground hover:bg-ink hover:text-paper">WhatsApp ↗</a>
-      </div>
-
-      {/* Mobile: intentionally split into two clean rows so nothing overlaps. */}
-      <div className="md:hidden">
-        <div className="flex h-14 items-stretch border-b-2 border-ink">
-          <Logo className="min-w-0 flex-1 px-3" />
-          <a href="https://instagram.com/growviaaofficail" target="_blank" rel="noreferrer" aria-label="Growviaa Instagram" className="flex shrink-0 items-center border-l-2 border-ink px-3 font-mono text-[9px] font-bold uppercase tracking-widest">IG ↗</a>
-          <a href={whatsapp} target="_blank" rel="noreferrer" className="flex shrink-0 items-center bg-flare px-3 font-mono text-[9px] font-bold uppercase tracking-widest text-flare-foreground">WhatsApp ↗</a>
-        </div>
-        <nav aria-label="Mobile navigation" className="flex h-11 w-full items-stretch overflow-x-auto overscroll-x-contain bg-paper scrollbar-none">
-          {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="flex shrink-0 items-center gap-1.5 border-r-2 border-ink px-3 font-mono text-[9px] font-bold uppercase tracking-[0.12em] last:border-r-0">
-              <span className="text-muted-foreground">{link.index}</span>{link.label}
+          <details className="group relative flex shrink-0 border-l border-ink/25">
+            <summary
+              aria-label="Browse services"
+              className="flex h-full cursor-pointer list-none items-center gap-2 whitespace-nowrap px-2.5 font-mono text-[9px] font-bold uppercase tracking-[0.09em] transition-colors hover:bg-flare [&::-webkit-details-marker]:hidden xl:px-3 xl:text-[10px]"
+            >
+              Services <span aria-hidden className="text-[8px]">▼</span>
+            </summary>
+            <div className="absolute left-0 top-full z-50 max-h-[75svh] w-72 overflow-y-auto border-2 border-ink bg-paper p-2 shadow-[4px_4px_0_#111]">
+              <Link
+                href="/services"
+                className="mb-1 block border-b border-ink/30 px-3 py-2.5 font-mono text-[10px] font-bold uppercase tracking-widest hover:bg-flare"
+              >
+                All services ↗
+              </Link>
+              {SERVICE_LINKS.map(([label, slug]) => (
+                <Link
+                  key={slug}
+                  href={`/services/${slug}`}
+                  className="block px-3 py-2.5 font-mono text-[10px] font-bold uppercase tracking-widest transition-colors hover:bg-flare"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </details>
+          {NAV_LINKS.slice(2).map((link) => (
+            <Link key={link.href} href={link.href} className={DESKTOP_LINK_CLASS}>
+              {link.label}
             </Link>
           ))}
         </nav>
+        <Link
+          href="/contact"
+          className="flex shrink-0 items-center border-l-2 border-ink bg-flare px-3 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-flare-foreground transition-colors hover:bg-ink hover:text-paper xl:px-4 xl:text-[10px]"
+        >
+          Start a project ↗
+        </Link>
+      </div>
+
+      <div className="lg:hidden">
+        <div className="flex h-14 items-stretch border-b-2 border-ink">
+          <Logo className="min-w-0 flex-1 px-3" />
+          <Link
+            href="/contact"
+            className="flex shrink-0 items-center border-l-2 border-ink bg-flare px-3 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-flare-foreground"
+          >
+            Start a project ↗
+          </Link>
+        </div>
+        <details className="group relative border-b-2 border-ink bg-paper">
+          <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-4 font-mono text-[10px] font-bold uppercase tracking-[0.12em] [&::-webkit-details-marker]:hidden">
+            Menu <span aria-hidden className="transition-transform group-open:rotate-180">↓</span>
+          </summary>
+          <nav
+            aria-label="Mobile navigation"
+            className="absolute inset-x-0 top-full z-[60] grid grid-cols-2 border-x-2 border-b-2 border-ink bg-paper shadow-[4px_4px_0_#111]"
+          >
+            {[
+              ...NAV_LINKS.slice(0, 2),
+              { href: "/services", label: "Services" },
+              ...NAV_LINKS.slice(2),
+            ].map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="flex min-h-11 items-center border-b border-r border-ink/30 px-4 py-3 font-mono text-[10px] font-bold uppercase tracking-[0.1em] transition-colors hover:bg-flare"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+        </details>
       </div>
     </header>
   );

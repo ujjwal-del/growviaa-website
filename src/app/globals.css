@@ -285,15 +285,14 @@ button, a {
 }
 @media (prefers-reduced-motion: reduce) { .team-visual { animation: none; opacity: 0; } .team-visual-0 { opacity: .9; } }
 
-/* Growviaa responsive polish — keeps the fixed mobile header from covering content. */
+/* BONDTECH responsive polish — keeps the fixed mobile header from covering content. */
 .scrollbar-none { scrollbar-width: none; -ms-overflow-style: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   body { min-width: 320px; }
   main { padding-top: 6.5rem; }
-  .fixed.bottom-4.right-4 { bottom: .75rem; right: .75rem; }
 }
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   main { padding-top: 3.5rem; }
 }
 

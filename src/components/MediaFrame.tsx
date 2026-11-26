@@ -59,7 +59,7 @@ export function MediaFrame({
       {(imageSrc || photo) ? (
         <Image
           src={imageSrc || photo!.url}
-          alt={imageAlt || photo?.alt || label || "Growviaa project"}
+          alt={imageAlt || photo?.alt || label || "BONDTECH project"}
           fill
           sizes={sizes}
           priority={priority}
@@ -106,7 +106,7 @@ export function MediaFrame({
       )}
       {!imageSrc && photo && attribution && (
         <a
-          href={`${photo.credit.link}?utm_source=northlight&utm_medium=referral`}
+          href={`${photo.credit.link}?utm_source=bontech&utm_medium=referral`}
           target="_blank"
           rel="noopener noreferrer"
           className="absolute bottom-3 right-3 z-10 font-mono text-[10px] uppercase tracking-widest text-paper/50 transition-colors hover:text-paper"
