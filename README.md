@@ -59,7 +59,9 @@ Set email credentials in the ignored `.env.local` file for local development, or
 provider's environment settings for deployment. Generic SMTP uses `SMTP_HOST`, `SMTP_PORT`,
 `SMTP_SECURE`, `SMTP_USER`, and `SMTP_PASSWORD`; Gmail App Password and Resend configurations are
 also supported. Set `BONDTECH_FROM_EMAIL` and, for enquiry notifications, `BONDTECH_ADMIN_EMAIL`.
-Restart the server after changing environment variables. Never commit real credentials.
+Administrators can compose a manual follow-up from each enquiry in `/briefs`; it is sent only to
+that enquiry's saved email address. Restart the server after changing environment variables. Never
+commit real credentials.
 
 ## Testing
 
